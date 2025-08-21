@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Student Dashboard</h3>
+<p>Attendance: <strong>{{ attended_classes }}/{{ total_classes }}</strong> ({{ percentage }}%)</p>
+
+<div class="row g-4">
+  <div class="col-md-6">
+    <h5>Scan QR to mark attendance</h5>
+    <div id="qr-reader" class="border rounded p-2" style="max-width: 360px"></div>
+    <form id="att-form" method="post" action="{{ url_for('student_mark') }}" class="d-none">
+      <input type="hidden" name="qr_token" id="qr-token">
+      <input type="hidden" name="lat" id="lat">
+      <input type="hidden" name="lng" id="lng">
+    </form>
+  </div>
+  <div class="col-md-6">
+    <h5>Today's / Upcoming Classes (Group Schedule)</h5>
+    <table class="table table-sm">
+      <thead><tr><th>Day</th><th>Slot</th><th>Subject</th><th>Room</th></tr></thead>
+      <tbody>
+        {% for e in schedule %}
+          <tr><td>{{e.day}}</td><td>{{e.time_slot}}</td><td>{{e.subject.code}}</td><td>{{e.classroom.name}}</td></tr>
+        {% else %}
+          <tr><td colspan="4" class="text-center">No schedule</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script src="https://unpkg.com/html5-qrcode/html5-qrcode.min.js"></script>
+<script>
+  // Geo capture
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(function(pos){
+      document.getElementById('lat').value = pos.coords.latitude;
+      document.getElementById('lng').value = pos.coords.longitude;
+    }, function(){ /* ignore */ }, {enableHighAccuracy: true, timeout: 5000});
+  }
+
+  function onScanSuccess(decodedText) {
+    document.getElementById('qr-token').value = decodedText;
+    document.getElementById('att-form').submit();
+    html5QrcodeScanner.clear();
+  }
+  let html5QrcodeScanner = new Html5QrcodeScanner("qr-reader", { fps: 10, qrbox: 250 });
+  html5QrcodeScanner.render(onScanSuccess);
+</script>
+{% endblock %}

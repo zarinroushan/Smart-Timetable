@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Admin Dashboard</h2>
+
+<!-- Add Subject -->
+<h4>Add Subject</h4>
+<form method="POST" action="{{ url_for('add_subject') }}">
+    <input type="text" name="subject_name" placeholder="Subject Name" required>
+    <input type="text" name="subject_code" placeholder="Code e.g. CSE101" required>
+    
+    <select name="teacher_id" required>
+        <option value="">Select Teacher</option>
+        {% for t in teachers %}
+        <option value="{{ t.id }}">{{ t.email }}</option>
+        {% endfor %}
+    </select>
+    
+    <input type="text" name="group" placeholder="Group e.g. CSE-A" required>
+    
+    <!-- NEW: Frequency per week -->
+    <input type="number" name="freq_per_week" placeholder="Classes per week" min="1" value="2" required>
+    
+    <button type="submit">Add Subject</button>
+</form>
+
+<hr>
+
+<!-- Teacher Availability -->
+<h4>Teacher Availability</h4>
+<form method="POST" action="{{ url_for('add_availability') }}">
+    <select name="teacher_id" required>
+        {% for t in teachers %}
+        <option value="{{ t.id }}">{{ t.email }}</option>
+        {% endfor %}
+    </select>
+    <select name="day" required>
+        <option>Mon</option>
+        <option>Tue</option>
+        <option>Wed</option>
+        <option>Thu</option>
+        <option>Fri</option>
+    </select>
+    <select name="slot" required>
+        <option>09:00-10:00</option>
+        <option>10:00-11:00</option>
+        <option>11:00-12:00</option>
+        <option>14:00-15:00</option>
+        <option>15:00-16:00</option>
+    </select>
+    <button type="submit">Add Availability</button>
+</form>
+
+<hr>
+<!-- Add Room -->
+<h4>Add Room</h4>
+<form method="POST" action="{{ url_for('add_room') }}">
+    <input type="text" name="room_name" placeholder="Room-101" required>
+    <input type="number" name="capacity" placeholder="Capacity">
+
+    <!-- Hidden fields for latitude & longitude -->
+    <input type="hidden" id="latitude" name="latitude" required>
+    <input type="hidden" id="longitude" name="longitude" required>
+
+    <button type="button" onclick="getLocation()">📍 Get Location</button>
+    <button type="submit">Add Room</button>
+</form>
+
+<script>
+function getLocation() {
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(function(position) {
+            document.getElementById("latitude").value = position.coords.latitude;
+            document.getElementById("longitude").value = position.coords.longitude;
+            alert("Location captured ✅");
+        }, function(error) {
+            alert("Error getting location: " + error.message);
+        });
+    } else {
+        alert("Geolocation is not supported by this browser.");
+    }
+}
+</script>
+
+
+<hr>
+
+<!-- Timetable -->
+<h4>Timetable</h4>
+<table border="1" cellpadding="5">
+    <tr>
+        <th>Day</th>
+        <th>Slot</th>
+        <th>Subject</th>
+        <th>Teacher</th>
+        <th>Group</th>
+        <th>Room</th>
+    </tr>
+    {% for entry in timetable %}
+    <tr>
+        <td>{{ entry.day }}</td>
+        <td>{{ entry.time_slot }}</td>
+        <td>{{ entry.subject.name }}</td>
+        <td>{{ entry.teacher.email }}</td>
+        <td>{{ entry.group.name if entry.group else "N/A" }}</td>
+        <td>{{ entry.classroom.name }}</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<hr>
+
+<!-- Unmet Subjects
+{% if unmet_subjects %}
+<h4>Unmet Subjects</h4>
+<ul>
+    {% for s in unmet_subjects %}
+    <li>{{ s }}</li>
+    {% endfor %}
+</ul>
+{% endif %} -->
+
+{% if summary.unmet_subjects %}
+<hr>
+<h4>Unmet Subjects</h4>
+<ul>
+    {% for s in summary.unmet_subjects %}
+    <li>{{ s }}</li>
+    {% endfor %}
+</ul>
+{% endif %}
+
+
+<hr>
+
+<!-- Generate Button -->
+<form method="POST" action="{{ url_for('admin_generate_tt') }}">
+    <button type="submit">Generate Timetable</button>
+</form>
+
+<hr>
+
+
+<!-- NEW: Export Defaulters
+<form method="GET" action="{{ url_for('export_defaulters') }}">
+    <button type="submit">Export Defaulters</button>
+</form>
+
+<a href="{{ url_for('admin_defaulters') }}">
+    <button type="button">View Defaulters</button>
+</a> -->
+
+<!-- Defaulters -->
+<a href="{{ url_for('admin_defaulters') }}">
+    <button type="button">View Defaulters</button>
+</a>
+
+
+{% endblock %}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
